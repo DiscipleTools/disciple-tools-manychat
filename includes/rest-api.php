@@ -184,18 +184,10 @@ class DT_Manychat_Endpoints
  * Site Link Types
  */
 add_filter( 'site_link_type', 'manychat_link_type', 10, 1 );
-add_filter( 'site_link_type_capabilities', 'manychat_type_capabilities', 10, 1 );
 
 function manychat_link_type( $types ){
     if ( !isset( $types["manychat"] ) ){
         $types["manychat"] = "ManyChat";
     }
     return $types;
-}
-function manychat_type_capabilities( $args ){
-    if ( $args['connection_type'] === "manychat" ){
-        $args['capabilities'][] = 'create_contacts';
-        $args['capabilities'][] = 'update_any_contacts';
-    }
-    return $args;
 }
