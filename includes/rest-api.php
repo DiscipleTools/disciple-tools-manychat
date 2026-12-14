@@ -163,8 +163,13 @@ class DT_Manychat_Endpoints
 
     public function comment( $params ) {
 
-        $contact_id = sanitize_text_field( wp_unslash( $params['post_id'] ) );
+        $contact_id = absint( $params['post_id'] ?? 0 );
+        if ( get_post_type( $contact_id ) !== 'contacts' || ! in_array( 'manychat', get_post_meta( $contact_id, 'sources' ), true ) ) {
+            return new WP_Error( 'invalid_contact', 'Not a ManyChat contact', array( 'status' => 400 ) );
+        }
         $comment_html = sanitize_text_field( wp_unslash( $params['message'] ) );
+        // Break @mention and image markdown so webhook text cannot notify users or load remote images.
+        $comment_html = str_replace( array( '@[', '![' ), array( '@ [', '! [' ), $comment_html );
         $skip_notification = (bool) $params['skip_notification'] ?? false;
 
         $result = DT_Posts::add_post_comment( "contacts", $contact_id, $comment_html, "comment", array(), false, $skip_notification );
