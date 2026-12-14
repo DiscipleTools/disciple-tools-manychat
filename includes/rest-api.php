@@ -52,18 +52,6 @@ class DT_Manychat_Endpoints
 
         $params = $request->get_params();
         $headers = $request->get_headers();
-        $current_ip = Site_Link_System::get_real_ip_address();
-        $fails = get_transient( 'manychat_fails' );
-
-        // fails honeypot
-        if ( ! empty( $fails ) ) {
-            if ( isset( $fails['ip'] ) && $fails['ip'] === $current_ip ) {
-                if ( $fails['ip'] > 10 ) {
-                    return new WP_Error( __METHOD__, "Too many attempts", array( 'status' => 400 ) );
-                }
-            }
-        }
-
         // test user agent
         if ( ( $headers['user_agent'][0] ?? false ) !== 'ManyChat' ) {
             return new WP_Error( __METHOD__, "Not ManChat user agent", array( 'status' => 400 ) );
@@ -74,20 +62,15 @@ class DT_Manychat_Endpoints
         if ( empty( $post_ids ) ) {
             return new WP_Error( __METHOD__, "No manychat links setup", array( 'status' => 400 ) );
         }
+        $request_token = (string) ( $headers['token'][0] ?? '' );
         $token_status = false;
         foreach ( $post_ids as $post_id ) {
-            $token = get_post_meta( $post_id, 'token', true );
-            if ( $token === $headers['token'][0] ?? false ) {
+            $token = (string) get_post_meta( $post_id, 'token', true );
+            if ( $token !== '' && $request_token !== '' && hash_equals( $token, $request_token ) ) {
                 $token_status = true;
             }
         }
         if ( ! $token_status ) {
-            $fails = get_transient( 'manychat_fails' );
-            if ( ! isset( $fails['ip'] ) ) {
-                $fails['ip'] = 0;
-            }
-            $fails['ip'] = $fails['ip']++;
-            set_transient( 'manychat_fails', $fails, 6000 );
             return new WP_Error( __METHOD__, "Mismatch api token", array( 'status' => 400 ) );
         }
 
