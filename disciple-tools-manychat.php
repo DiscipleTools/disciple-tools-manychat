@@ -52,7 +52,7 @@ function dt_manychat() {
      * Don't load the plugin on every rest request. Only those with the 'sample' namespace
      */
     $is_rest = dt_is_rest();
-    if ( ! $is_rest || strpos( dt_get_url_path(), 'dt-public' ) != false ){
+    if ( ! $is_rest || strpos( dt_get_url_path( true ), 'dt-public' ) !== false ){
         return DT_Manychat::get_instance();
     }
 }
