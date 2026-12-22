@@ -74,7 +74,7 @@ class DT_Manychat_Endpoints
             return new WP_Error( __METHOD__, "Mismatch api token", array( 'status' => 400 ) );
         }
 
-        switch ( $headers['action'][0] ) {
+        switch ( $headers['action'][0] ?? '' ) {
             case 'comment':
                 return $this->comment( $params );
                 break;
@@ -95,12 +95,12 @@ class DT_Manychat_Endpoints
         $notes = array();
 
         // sanitize vars
-        $name = sanitize_text_field( wp_unslash( $params['name'] ) );
-        $first_name = sanitize_text_field( wp_unslash( $params['first_name'] ) );
-        $key = sanitize_text_field( wp_unslash( $params['key'] ) );
-        $phone = sanitize_text_field( wp_unslash( $params['phone'] ) );
-        $email = sanitize_text_field( wp_unslash( $params['email'] ) );
-        $live_chat_url = sanitize_text_field( wp_unslash( $params['live_chat_url'] ) );
+        $name = sanitize_text_field( wp_unslash( $params['name'] ?? '' ) );
+        $first_name = sanitize_text_field( wp_unslash( $params['first_name'] ?? '' ) );
+        $key = sanitize_text_field( wp_unslash( $params['key'] ?? '' ) );
+        $phone = sanitize_text_field( wp_unslash( $params['phone'] ?? '' ) );
+        $email = sanitize_text_field( wp_unslash( $params['email'] ?? '' ) );
+        $live_chat_url = sanitize_text_field( wp_unslash( $params['live_chat_url'] ?? '' ) );
 
         // build fields
         $fields['title'] = $name ?? $first_name ?? $key ?? 'No ID Supplied By ManyChat';
@@ -150,10 +150,10 @@ class DT_Manychat_Endpoints
         if ( get_post_type( $contact_id ) !== 'contacts' || ! in_array( 'manychat', get_post_meta( $contact_id, 'sources' ), true ) ) {
             return new WP_Error( 'invalid_contact', 'Not a ManyChat contact', array( 'status' => 400 ) );
         }
-        $comment_html = sanitize_text_field( wp_unslash( $params['message'] ) );
+        $comment_html = sanitize_text_field( wp_unslash( $params['message'] ?? '' ) );
         // Break @mention and image markdown so webhook text cannot notify users or load remote images.
         $comment_html = str_replace( array( '@[', '![' ), array( '@ [', '! [' ), $comment_html );
-        $skip_notification = (bool) $params['skip_notification'] ?? false;
+        $skip_notification = (bool) ( $params['skip_notification'] ?? false );
 
         $result = DT_Posts::add_post_comment( "contacts", $contact_id, $comment_html, "comment", array(), false, $skip_notification );
 

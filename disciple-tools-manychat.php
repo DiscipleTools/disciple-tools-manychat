@@ -7,6 +7,7 @@
  * Author URI: https://github.com/DiscipleTools
  * GitHub Plugin URI: https://github.com/DiscipleTools/disciple-tools-manychat
  * Requires at least: 4.7.0
+ * Requires PHP: 8.2
  * (Requires 4.7+ because of the integration of the REST API at 4.7 and the security requirements of this milestone version.)
  * Tested up to: 5.6
  *
@@ -20,6 +21,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
+global $dt_manychat_required_dt_theme_version;
 $dt_manychat_required_dt_theme_version = '0.28.0';
 
 /**
